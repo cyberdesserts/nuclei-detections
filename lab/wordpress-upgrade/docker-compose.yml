@@ -1,0 +1,74 @@
+# Spike lab: how does wp-content/upgrade/ answer from outside?
+# Used to map the folder states before the Nuclei template for the
+# WordPress upgrade-window flaw (CVE-2026-119977) is written.
+#
+# Eighteen of the twenty-three sites here run a WordPress version vulnerable
+# to CVE-2026-119977; three run fixed releases and two run no WordPress.
+# All ports bind to 127.0.0.1 only: do not expose them to a network.
+#
+# Run ./setup.sh first. It downloads WordPress, installs each case and
+# then starts the web servers. ./probe.sh records the results.
+
+services:
+  db:
+    image: mariadb:11.4
+    restart: "no"
+    environment:
+      MARIADB_ROOT_PASSWORD: lab-only-not-a-secret
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+
+  # WP-CLI, used by setup.sh only. Runs as uid 33 (www-data on Debian),
+  # the user the Apache and php-fpm images run PHP as.
+  cli:
+    image: wordpress:cli-php8.3
+    profiles: ["tools"]
+    user: "33:33"
+    environment:
+      HOME: /tmp
+      WP_CLI_CACHE_DIR: /tmp/wp-cli-cache
+    volumes:
+      - ./sites:/var/www/sites
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # One Apache container serves cases a1 to a13, one virtual host per port.
+  # The sites sit under /var/www/ so they inherit the image's default
+  # Apache options for that tree, as a site in /var/www/html would.
+  apache:
+    image: wordpress:php8.3-apache
+    restart: "no"
+    volumes:
+      - ./sites:/var/www/sites:ro
+      - ./apache/lab.conf:/etc/apache2/sites-enabled/lab.conf:ro
+    ports:
+      - "127.0.0.1:9101-9113:9101-9113"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # php-fpm for the NGINX cases n1 to n8. The controls c1 and c2 run no PHP.
+  fpm:
+    image: wordpress:php8.3-fpm
+    restart: "no"
+    volumes:
+      - ./sites:/var/www/sites:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  nginx:
+    image: nginx:stable
+    restart: "no"
+    volumes:
+      - ./sites:/var/www/sites:ro
+      - ./nginx/lab.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "127.0.0.1:9201-9208:9201-9208"
+      - "127.0.0.1:9301-9302:9301-9302"
+    depends_on:
+      - fpm

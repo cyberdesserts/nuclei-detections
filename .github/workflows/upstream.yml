@@ -1,0 +1,85 @@
+name: upstream
+
+# Watches the two upstream things the recorded results depend on, and opens an
+# issue when either moves:
+#
+#   the Nuclei release every figure in tests/ was measured on
+#   the public library template for CVE-2026-119977, which the lab run
+#     compares this repository's template against
+#
+# The pins live in tests/upstream-pins.tsv and the comparison is
+# ./check-upstream.sh, which runs the same way on a laptop.
+on:
+  schedule:
+    # 07:00 UTC on Mondays. A scheduled workflow runs from the default branch
+    # only, and GitHub disables it after 60 days without repository activity.
+    - cron: "0 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compare upstream with the pins
+        id: check
+        run: |
+          set +e
+          ./check-upstream.sh > report.txt 2>&1
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+          cat report.txt
+
+      - name: Add the report to the run summary
+        if: always()
+        run: |
+          {
+            echo '## Upstream check'
+            echo
+            echo '```'
+            cat report.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # Exit 2 means the check could not be made: a network or API problem,
+      # not upstream drift. Fail loudly rather than reporting "no change".
+      - name: Fail if the check could not be made
+        if: steps.check.outputs.status == '2'
+        run: |
+          echo "The upstream check could not be completed. See the report above." >&2
+          exit 1
+
+      - name: Open or update an issue
+        if: steps.check.outputs.status == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TITLE="Upstream moved: re-run the lab and re-record"
+          BODY_FILE=body.md
+          {
+            echo "\`check-upstream.sh\` found that something the recorded results"
+            echo "depend on has changed upstream."
+            echo
+            echo '```'
+            cat report.txt
+            echo '```'
+            echo
+            echo "Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          } > "$BODY_FILE"
+
+          # One open issue at a time: comment on the existing one rather than
+          # opening a second every week.
+          EXISTING=$(gh issue list --state open --label upstream --search "$TITLE in:title" \
+                       --json number --jq '.[0].number')
+          if [ -n "$EXISTING" ] && [ "$EXISTING" != "null" ]; then
+            gh issue comment "$EXISTING" --body-file "$BODY_FILE"
+            echo "Commented on issue #$EXISTING"
+          else
+            gh label create upstream --description "Something upstream the test record depends on has changed" --color FBCA04 2>/dev/null || true
+            gh issue create --title "$TITLE" --body-file "$BODY_FILE" --label upstream
+          fi

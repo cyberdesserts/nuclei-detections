@@ -1,0 +1,63 @@
+name: lab
+
+# Proves three things on every push, on the pinned Nuclei version and on the
+# latest one:
+#   1. the template is valid Nuclei YAML
+#   2. the lab builds and every case still answers as cases.tsv records
+#   3. the published template and the public library template both still
+#      report what the test record says they do
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  run-lab:
+    name: lab (nuclei ${{ matrix.nuclei }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The pinned version decides the badge: it is the version tests/ records,
+    # so a red badge means the recorded results no longer hold. The latest
+    # version runs alongside it to show drift from a new Nuclei release
+    # without reddening the badge before anyone has looked at it. If it fails,
+    # re-run the lab locally on that version and re-record before bumping the
+    # pin.
+    continue-on-error: ${{ matrix.nuclei == 'latest' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        nuclei: [v3.11.1, latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+
+      - name: Install Nuclei
+        run: go install github.com/projectdiscovery/nuclei/v3/cmd/nuclei@${{ matrix.nuclei }}
+
+      - name: Record versions
+        run: |
+          nuclei -version
+          docker --version
+          docker compose version
+          curl --version | head -1
+
+      - name: Validate the template
+        run: nuclei -validate -duc -nc -t templates/CVE-2026-119977-upgrade-folder.yaml
+
+      - name: Build the lab
+        working-directory: lab/wordpress-upgrade
+        run: |
+          ./setup.sh
+          docker compose ps
+
+      - name: Check every case against cases.tsv
+        run: lab/run-tests.sh lab/wordpress-upgrade
+
+      - name: Tear the lab down
+        if: always()
+        working-directory: lab/wordpress-upgrade
+        run: ./teardown.sh

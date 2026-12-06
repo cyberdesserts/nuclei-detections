@@ -1,0 +1,76 @@
+Lab run: lab/wordpress-upgrade
+==============================
+
+Results: 23 of 23 cases match, 0 differ, 0 not yet measured
+Raw run: lab/wordpress-upgrade/results/20261205T074447Z
+Host: Darwin 25.6.0 arm64
+cases.tsv sha256: 8bff18028e1926f78bd6cda62f278ab755141b7be634648393307e6b13c4848e
+probe.sh sha256: 0553eed979e2f13cf007ed8e9ea394184202c7455509d481749fc87e67e44017
+run-tests.sh sha256: 6515b6fdb8ee5eae315c6dd1e70fe0d284b21340c73d684d4eb56a0d226175fb
+
+Environment
+-----------
+run: 20261205T074447Z (UTC)
+host: Darwin 25.6.0 arm64
+Docker version 29.8.0, build 88096ef
+Docker Compose version v5.5.1
+curl: curl 8.7.1 (x86_64-apple-darwin25.0) libcurl/8.7.1 (SecureTransport) LibreSSL/3.3.6 zlib/1.2.12 nghttp2/1.68.1
+
+CONTAINER                    REPOSITORY          TAG                 PLATFORM            IMAGE ID            SIZE                CREATED
+wordpress-upgrade-apache-1   wordpress           php8.3-apache       linux/arm64/v8      d24abc3a9d31        795MB               11 days ago
+wordpress-upgrade-db-1       mariadb             11.4                linux/arm64/v8      8ed1c0b6a8dd        362MB               3 days ago
+wordpress-upgrade-fpm-1      wordpress           php8.3-fpm          linux/arm64/v8      ddd9db34ed3a        776MB               11 days ago
+wordpress-upgrade-nginx-1    nginx               stable              linux/arm64/v8      bf39b7f15636        182MB               11 days ago
+
+[INF] Nuclei Engine Version: v3.11.1
+library template sha256: d69bf5871ce08d090a09680bf2d72d8c0f72051895392c8103a1e293d2337cd7
+detection template: ../../templates/CVE-2026-119977-upgrade-folder.yaml
+detection template sha256: 49bae0b0c1bf5d04798aa05ef49877eced0f1a47d3b6bad1c742cbb1d6ef0580
+
+Results
+-------
+case  verdict     folder        missing-file  library    detection
+a1    match       404-wp        404-wp        match      undetermined
+a2    match       403           404-wp        match      exposed-on-next-update
+a3    match       200-listing   404-wp        match      listable
+a4    match       403           403           match      denied
+a5    match       403           403           match      denied
+a6    match       200-empty     404-wp        no-match   no-match
+a7    match       403           404-wp        no-match   version-unreadable-folder-served
+a8    match       403           404-apache    no-match   exposed-on-next-update
+a9    match       403           404-wp        match      exposed-on-next-update
+a10   match       200-empty     404-wp        no-match   no-match
+a11   match       404-wp        404-wp        match      undetermined
+a12   match       403           403           match      denied
+a13   match       200-empty     404-wp        match      exposed-on-next-update
+n1    match       404-wp        404-wp        match      undetermined
+n2    match       403           404-wp        match      exposed-on-next-update
+n3    match       200-listing   404-nginx     match      listable
+n4    match       403           403           match      denied
+n5    match       200-empty     404-wp        no-match   no-match
+n6    match       403           403           match      denied
+n7    match       403           301-redirect  no-match   exposed-on-next-update
+n8    match       403           301-redirect  no-match   version-unreadable-folder-served
+c1    match       200-body      200-body      no-match   no-match
+c2    match       404-nginx     404-nginx     no-match   no-match
+
+What the two requests separate
+------------------------------
+folder        missing-file  detection                         cases
+200-body      200-body      no-match                          c1
+200-empty     404-wp        exposed-on-next-update            a13
+200-empty     404-wp        no-match                          a6 a10 n5
+200-listing   404-nginx     listable                          n3
+200-listing   404-wp        listable                          a3
+403           301-redirect  exposed-on-next-update            n7
+403           301-redirect  version-unreadable-folder-served  n8
+403           403           denied                            a4 a5 a12 n4 n6
+403           404-apache    exposed-on-next-update            a8
+403           404-wp        exposed-on-next-update            a2 a9 n2
+403           404-wp        version-unreadable-folder-served  a7
+404-nginx     404-nginx     no-match                          c2
+404-wp        404-wp        undetermined                      a1 a11 n1
+
+Differences from cases.tsv
+--------------------------
+None.

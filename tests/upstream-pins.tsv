@@ -1,0 +1,3 @@
+name	value	checked	what_it_is
+nuclei_engine_release	v3.11.1	2026-12-05	The Nuclei release every figure in tests/ was measured on
+library_template_sha256	d69bf5871ce08d090a09680bf2d72d8c0f72051895392c8103a1e293d2337cd7	2026-12-05	sha256 of the public library template for CVE-2026-119977 on the nuclei-templates main branch

@@ -1,0 +1,24 @@
+case	port	server	wp_version	permalinks	upgrade	generator	htaccess_deny	expected_dir	expected_child	expected_library	expected_detection	what_it_tests
+a1	9101	apache	7.1.3	pretty	absent	on	no	404-wp	404-wp	match	undetermined	Folder never created (no update has run yet)
+a2	9102	apache	7.1.3	pretty	empty	on	no	403	404-wp	match	exposed-on-next-update	Empty folder, the image default: served but not listable
+a3	9103	apache	7.1.3	pretty	empty	on	no	200-listing	404-wp	match	listable	Empty folder with listing switched back on (Options +Indexes)
+a4	9104	apache	7.1.3	pretty	empty	on	no	403	403	match	denied	Denied in the server config (Require all denied)
+a5	9105	apache	7.1.3	pretty	empty	on	yes	403	403	match	denied	Denied in the root .htaccess (RedirectMatch 403)
+a6	9106	apache	7.1.4	pretty	index	on	no	200-empty	404-wp	no-match	no-match	Fixed version, folder holds only index.php
+a7	9107	apache	7.1.3	pretty	empty	off	no	403	404-wp	no-match	version-unreadable-folder-served	Vulnerable, feed generator tag removed
+a8	9108	apache	7.1.3	plain	empty	on	no	403	404-apache	no-match	exposed-on-next-update	Vulnerable, plain permalinks (no rewrite rules)
+a9	9109	apache	6.8.11	pretty	empty	on	no	403	404-wp	match	exposed-on-next-update	Vulnerable on an older branch
+a10	9110	apache	6.8.12	pretty	index	on	no	200-empty	404-wp	no-match	no-match	First fixed release on that branch
+a11	9111	apache	7.1.3	pretty	absent	on	no	404-wp	404-wp	match	undetermined	Apache <Directory> deny (Require all denied) with the folder not yet created
+a12	9112	apache	7.1.3	pretty	absent	on	yes	403	403	match	denied	.htaccess RedirectMatch deny with the folder not yet created
+a13	9113	apache	7.1.3	pretty	index	on	no	200-empty	404-wp	match	exposed-on-next-update	Vulnerable version, folder holds only index.php (added by hand as hardening)
+n1	9201	nginx	7.1.3	pretty	absent	on	no	404-wp	404-wp	match	undetermined	NGINX, folder never created
+n2	9202	nginx	7.1.3	pretty	empty	on	no	403	404-wp	match	exposed-on-next-update	NGINX defaults (no index file, autoindex off)
+n3	9203	nginx	7.1.3	pretty	empty	on	no	200-listing	404-nginx	match	listable	NGINX with autoindex on for the folder
+n4	9204	nginx	7.1.3	pretty	empty	on	no	403	403	match	denied	NGINX location block with deny all
+n5	9205	nginx	7.1.4	pretty	index	on	no	200-empty	404-wp	no-match	no-match	NGINX, fixed version, folder holds only index.php
+n6	9206	nginx	7.1.3	pretty	absent	on	no	403	403	match	denied	NGINX deny all with the folder not yet created
+n7	9207	nginx	7.1.3	plain	empty	on	no	403	301-redirect	no-match	exposed-on-next-update	NGINX, plain permalinks: /feed/ does not resolve, so the version comes from the query-string feed
+n8	9208	nginx	7.1.3	plain	empty	off	no	403	301-redirect	no-match	version-unreadable-folder-served	NGINX, plain permalinks and the generator filtered: version unreadable on both feed addresses
+c1	9301	nginx	none	none	none	none	no	200-body	200-body	no-match	no-match	Control: not WordPress, answers 200 to every path (a catch-all site)
+c2	9302	nginx	none	none	none	none	no	404-nginx	404-nginx	no-match	no-match	Control: not WordPress, answers 404 to every path

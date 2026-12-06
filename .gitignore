@@ -1,0 +1,12 @@
+# macOS
+.DS_Store
+
+# Local working files
+.private/
+*.env
+
+# Lab site files, built by a lab's setup.sh
+sites/
+
+# Generated probe output; the recorded runs live in tests/
+results/

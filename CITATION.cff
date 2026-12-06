@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+title: nuclei-detections
+message: If you use this template, the lab or its results in your own work, please cite them.
+type: software
+authors:
+  - given-names: Shakel
+    family-names: Ahmed
+    affiliation: CyberDesserts
+repository-code: https://github.com/cyberdesserts/nuclei-detections
+url: https://blog.cyberdesserts.com/
+abstract: >-
+  Detection-only Nuclei work for newly disclosed vulnerabilities, with the
+  reproducible Docker lab the detections are measured against. The first
+  covers the WordPress upgrade-window flaw, CVE-2026-119977, which needs
+  wp-content/upgrade/ to be reachable over the web during a core update. The
+  template makes a version check and two requests to that folder, and reports
+  which state the folder is in rather than the version alone. The lab holds a
+  case for each folder state measured there, on Apache and on NGINX, and
+  records what both requests and both templates return for each, alongside
+  controls that run no WordPress.
+keywords:
+  - nuclei
+  - nuclei-templates
+  - vulnerability-detection
+  - wordpress
+  - cve-2026-119977
+license: MIT
