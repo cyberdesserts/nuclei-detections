@@ -1,0 +1,4 @@
+case	port	what_it_is	expected_result
+exposed	9501	The path is served, and a made-up name inside it answers 404	exposed
+protected	9502	A deny rule covers the path, so both requests answer 403	protected
+missing	9503	The path has not been created, so both requests answer 404	undetermined

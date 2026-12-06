@@ -1,0 +1,20 @@
+# Three stub servers for the starter template. Nothing here is vulnerable:
+# each answer is a return directive in stubs.conf, so there is no product and
+# no database. Every port binds to 127.0.0.1 only.
+#
+#   docker compose up -d
+#   ./check.sh
+#   docker compose down
+
+# An explicit project name, so the containers do not take their name from the
+# directory and collide with another project called "lab".
+name: nuclei-starter-stubs
+
+services:
+  stubs:
+    image: nginx:stable
+    restart: "no"
+    volumes:
+      - ./stubs.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "127.0.0.1:9501-9503:9501-9503"

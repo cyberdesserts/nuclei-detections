@@ -1,5 +1,8 @@
 # Templates
 
+Writing one for another CVE? Start from [`../starter/`](../starter), which is
+the same shape with placeholders and a three-stub lab behind it.
+
 ## `CVE-2026-119977-upgrade-folder.yaml`
 
 Reports the state of WordPress's update staging folder, `wp-content/upgrade/`,

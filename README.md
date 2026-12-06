@@ -14,7 +14,7 @@ Everything here is **detection only**. Nothing sends an exploit, malformed input
 |---|---|---|
 | **1** | [Check your own sites](#1-check-your-own-sites) | Run the template against your own WordPress sites, now |
 | **2** | [Learn how the template works](#2-learn-how-the-template-works) | Spin up 23 deliberately vulnerable containers and watch it decide |
-| **3** | [Extend or port it](#3-extend-or-port-it) | Take the version fallback or the folder check somewhere else |
+| **3** | [Write a template for another CVE](#3-write-a-template-for-another-cve) | Start from a skeleton with three stub servers behind it |
 
 Reference material is in [the template in detail](#the-template-in-detail). A map of every file is in [repository map](#repository-map). For Nuclei usage and for poking at the lab by hand, see [manual testing](MANUAL-TESTING.md).
 
@@ -119,9 +119,25 @@ To check the lab by hand instead, [`MANUAL-TESTING.md`](MANUAL-TESTING.md) lists
 
 ---
 
-## 3. Extend or port it
+## 3. Write a template for another CVE
 
-Two parts of this template are independent, and either can be lifted on its own.
+[`starter/`](starter) holds the skeleton from the article: four requests, three
+named results, and the four things an advisory has to tell you before a web
+request can check anything. Behind it are three nginx stubs, one per result, so
+you can confirm a result name fires exactly once before trusting it.
+
+```sh
+(cd starter/lab && docker compose up -d)
+starter/lab/check.sh
+(cd starter/lab && docker compose down)
+```
+
+[`starter/README.md`](starter/README.md) covers what to fill in and the two
+rules worth keeping: make every matcher read the last response, and keep the
+result names mutually exclusive.
+
+Two parts of the published template are also independent, and either can be
+lifted on its own.
 
 **The version fallback.** Reading the feed at `/?feed=rss2` as well as `/feed/` reads the version on a site with plain permalinks, which a template reading only `/feed/` passes over. It does not depend on the folder check at all and would improve any version-only template for this CVE. Measured on a8 and n7.
 
@@ -193,6 +209,7 @@ Nothing stages a package, an installer or `setup-config.php`, and nothing reques
 | Path | What it holds |
 |---|---|
 | [`templates/`](templates) | The template, and what each of its results means |
+| [`starter/`](starter) | A skeleton to adapt for another CVE, with three stub servers behind it |
 | [`scan.sh`](scan.sh) | Wrapper: runs the template against your own sites and explains the result |
 | [`lab/wordpress-upgrade/`](lab/wordpress-upgrade) | 23 cases on four containers, one per state measured here |
 | [`lab/run-tests.sh`](lab/run-tests.sh) | Runs a lab's probe and compares every case with its `cases.tsv`. Exits non-zero on any difference |

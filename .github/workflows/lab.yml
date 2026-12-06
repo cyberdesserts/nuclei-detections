@@ -1,11 +1,12 @@
 name: lab
 
-# Proves three things on every push, on the pinned Nuclei version and on the
+# Proves four things on every push, on the pinned Nuclei version and on the
 # latest one:
-#   1. the template is valid Nuclei YAML
+#   1. both templates are valid Nuclei YAML
 #   2. the lab builds and every case still answers as cases.tsv records
 #   3. the published template and the public library template both still
 #      report what the test record says they do
+#   4. the starter template still reports one result per stub server
 on:
   push:
     branches: [main]
@@ -61,3 +62,20 @@ jobs:
         if: always()
         working-directory: lab/wordpress-upgrade
         run: ./teardown.sh
+
+      # The starter template ships as something a reader adapts, so it has to
+      # keep reporting one result per stub. Three nginx stubs, no product.
+      - name: Validate the starter template
+        run: nuclei -validate -duc -nc -t starter/version-and-condition.yaml
+
+      - name: Start the starter stubs
+        working-directory: starter/lab
+        run: docker compose up -d
+
+      - name: Check the starter against its stubs
+        run: starter/lab/check.sh
+
+      - name: Stop the starter stubs
+        if: always()
+        working-directory: starter/lab
+        run: docker compose down

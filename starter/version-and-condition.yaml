@@ -1,0 +1,56 @@
+id: product-cve-yyyy-nnnnn
+
+info:
+  name: Product - Condition Check (CVE-YYYY-NNNNN)
+  author: you
+  severity: info   # one severity covers every result; the matcher name says which result it is
+  description: |
+    What the flaw needs, which of those conditions this template checks,
+    and which it cannot see from outside.
+  reference:
+    - https://example.com/vendor-advisory
+  tags: cve,passive
+
+http:
+  - method: GET
+    req-condition: true   # send every path, then read the responses together
+    path:
+      - "{{BaseURL}}/where-the-version-shows"          # 1: the version
+      - "{{BaseURL}}/another-place-the-version-shows"  # 2: a fallback, if the first is hidden
+      - "{{BaseURL}}/path-the-flaw-needs/"             # 3: the condition
+      - "{{BaseURL}}/path-the-flaw-needs/made-up-name.txt"  # 4: a control that a real path never answers with 200
+
+    extractors:
+      - type: regex
+        name: found_version
+        internal: true
+        part: body
+        group: 1
+        regex:
+          - 'version ([0-9]+\.[0-9]+\.[0-9]+)'
+
+    matchers-condition: or
+    matchers:
+      - type: dsl
+        name: exposed
+        condition: and
+        dsl:
+          # Affected versions, one range per branch, written once and reused below
+          - &affected >-
+            compare_versions(found_version, '>= 2.0.0', '< 2.0.9') ||
+            compare_versions(found_version, '>= 1.0.0', '< 1.4.12')
+          - "status_code_3 == 200 && status_code_4 != 200"
+
+      - type: dsl
+        name: protected
+        condition: and
+        dsl:
+          - *affected
+          - "status_code_3 == 403 && status_code_4 == 403"
+
+      - type: dsl
+        name: undetermined
+        condition: and
+        dsl:
+          - *affected
+          - "status_code_3 == 404 && status_code_4 == 404"

@@ -92,6 +92,21 @@ bumping the pin; do not bump the pin to make it pass.
 
 A pull request that leaves the pinned leg red will not be merged.
 
+## Changing the starter template
+
+`starter/version-and-condition.yaml` is the skeleton from the article, so keep
+it recognisable as the thing a reader is told to copy. It ships with three
+nginx stubs, one per result:
+
+```sh
+(cd starter/lab && docker compose up -d)
+starter/lab/check.sh
+```
+
+`check.sh` exits non-zero if a stub reports anything other than the single
+result its row in `starter/lab/cases.tsv` expects, which is what catches two
+matchers that can fire at once. Adding a result means adding a stub for it.
+
 ## Watching upstream
 
 `.github/workflows/upstream.yml` runs weekly and compares the two upstream
